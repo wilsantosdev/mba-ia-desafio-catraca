@@ -8,6 +8,7 @@
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run",
+    "seed": "node dist/db/seed.js",
     "start": "node dist/index.js"
   },
   "dependencies": {

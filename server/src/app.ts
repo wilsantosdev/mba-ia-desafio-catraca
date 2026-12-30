@@ -6,6 +6,7 @@ import cookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import type { AppConfig } from './config.js';
+import { registerAuthRoutes } from './modules/auth/routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +22,10 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
 
   const app = Fastify({ logger });
 
+  app.decorate('pool', pool);
+  app.decorate('config', config);
+  app.decorateRequest('authUser', null);
+
   await app.register(cookie, {
     secret: config.sessionSecret
   });
@@ -33,7 +38,8 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     });
   });
 
-  // Feature route plugins will be registered here in F01..F06.
+  // Feature route plugins
+  await app.register(registerAuthRoutes);
 
   // Serve built React frontend in production / container mode
   const webDistPath = [
