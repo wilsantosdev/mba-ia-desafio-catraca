@@ -1,10 +1,54 @@
 export type UserRole = 'participant' | 'organizer';
 
+export type EventStatus = 'draft' | 'published' | 'cancelled';
+
 export interface AuthUser {
   id: string;
   name: string;
   email: string;
   role: UserRole;
+}
+
+export interface PublicEvent {
+  id: string;
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
+  priceCents: number;
+  availableSeats: number;
+}
+
+export interface OrganizerEvent {
+  id: string;
+  organizerId: string;
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
+  priceCents: number;
+  status: EventStatus;
+  availableSeats: number;
+  occupiedSeats: number;
+  cancelledAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateEventPayload {
+  name: string;
+  startsAt: string;
+  location: string;
+  capacity: number;
+  priceCents: number;
+}
+
+export interface UpdateEventPayload {
+  name?: string;
+  startsAt?: string;
+  location?: string;
+  capacity?: number;
+  priceCents?: number;
 }
 
 export class ApiError extends Error {
@@ -90,4 +134,57 @@ export async function registerRequest(
 
 export async function logoutRequest(): Promise<void> {
   await apiFetch<void>('/api/auth/logout', { method: 'POST' });
+}
+
+export async function listPublicEvents(): Promise<PublicEvent[]> {
+  return apiFetch<PublicEvent[]>('/api/events');
+}
+
+export async function getPublicEvent(eventId: string): Promise<PublicEvent> {
+  return apiFetch<PublicEvent>(`/api/events/${encodeURIComponent(eventId)}`);
+}
+
+export async function listOrganizerEvents(): Promise<OrganizerEvent[]> {
+  return apiFetch<OrganizerEvent[]>('/api/organizer/events');
+}
+
+export async function createOrganizerEvent(
+  payload: CreateEventPayload
+): Promise<OrganizerEvent> {
+  return apiFetch<OrganizerEvent>('/api/organizer/events', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+}
+
+export async function getOrganizerEvent(
+  eventId: string
+): Promise<OrganizerEvent> {
+  return apiFetch<OrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}`
+  );
+}
+
+export async function updateOrganizerEvent(
+  eventId: string,
+  payload: UpdateEventPayload
+): Promise<OrganizerEvent> {
+  return apiFetch<OrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify(payload)
+    }
+  );
+}
+
+export async function publishOrganizerEvent(
+  eventId: string
+): Promise<OrganizerEvent> {
+  return apiFetch<OrganizerEvent>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}/publish`,
+    {
+      method: 'POST'
+    }
+  );
 }
