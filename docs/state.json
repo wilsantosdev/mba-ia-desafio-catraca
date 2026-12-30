@@ -7,10 +7,10 @@
       "slug": "auth-access",
       "name": "Identidade, Sessões, Seed & Guardas de Acesso",
       "wave": 1,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f01-auth-access",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/2",
+      "latestReport": "docs/features/F01-auth-access/reports/eval-001.md"
     },
     {
       "id": "F02",
