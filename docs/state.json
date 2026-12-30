@@ -27,10 +27,10 @@
       "slug": "ticketing-gateway",
       "name": "Motor de Compras, Concorrência R07, Gateway & Meus Ingressos",
       "wave": 3,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f03-ticketing-gateway",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/4",
+      "latestReport": "docs/features/F03-ticketing-gateway/reports/eval-001.md"
     },
     {
       "id": "F04",
