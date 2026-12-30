@@ -7,6 +7,7 @@ import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import type { AppConfig } from './config.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
+import { registerEventRoutes } from './modules/events/routes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +41,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
 
   // Feature route plugins
   await app.register(registerAuthRoutes);
+  await app.register(registerEventRoutes);
 
   // Serve built React frontend in production / container mode
   const webDistPath = [
