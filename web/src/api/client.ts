@@ -77,6 +77,13 @@ export interface UpdateEventPayload {
   priceCents?: number;
 }
 
+export interface CancelEventResponse {
+  id: string;
+  status: 'cancelled';
+  refundedCount: number;
+  cancelledCount: number;
+}
+
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
@@ -209,6 +216,17 @@ export async function publishOrganizerEvent(
 ): Promise<OrganizerEvent> {
   return apiFetch<OrganizerEvent>(
     `/api/organizer/events/${encodeURIComponent(eventId)}/publish`,
+    {
+      method: 'POST'
+    }
+  );
+}
+
+export async function cancelOrganizerEvent(
+  eventId: string
+): Promise<CancelEventResponse> {
+  return apiFetch<CancelEventResponse>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}/cancel`,
     {
       method: 'POST'
     }

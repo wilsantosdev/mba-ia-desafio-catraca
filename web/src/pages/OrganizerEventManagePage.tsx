@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ApiError,
+  cancelOrganizerEvent,
   getOrganizerEvent,
   publishOrganizerEvent,
   updateOrganizerEvent,
@@ -33,6 +34,8 @@ export function OrganizerEventManagePage() {
 
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
@@ -97,6 +100,31 @@ export function OrganizerEventManagePage() {
       );
     } finally {
       setPublishing(false);
+    }
+  };
+
+  const handleCancel = async () => {
+    if (!event) return;
+    setActionError(null);
+    setActionSuccess(null);
+    setCancelling(true);
+    try {
+      const result = await cancelOrganizerEvent(event.id);
+      const reloaded = await getOrganizerEvent(event.id);
+      setEvent(reloaded);
+      syncForm(reloaded);
+      setConfirmingCancel(false);
+      setActionSuccess(
+        `Evento cancelado com sucesso. Ingressos estornados: ${result.refundedCount} | Ingressos cancelados: ${result.cancelledCount}.`
+      );
+    } catch (err) {
+      setActionError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível cancelar o evento.'
+      );
+    } finally {
+      setCancelling(false);
     }
   };
 
@@ -214,6 +242,14 @@ export function OrganizerEventManagePage() {
           <strong>Vagas disponíveis:</strong> {event.availableSeats}
         </p>
 
+        {event.status === 'cancelled' && (
+          <div className="error" role="status">
+            <strong>Evento cancelado</strong> — este evento não está mais
+            disponível na vitrine nem na API e não pode ser editado ou
+            republicado.
+          </div>
+        )}
+
         {actionError && (
           <div className="error" role="alert">
             {actionError}
@@ -329,10 +365,65 @@ export function OrganizerEventManagePage() {
 
       <section className="card" data-section="cancellation">
         <h3 style={{ marginTop: 0 }}>Cancelamento do Evento</h3>
-        <p style={{ marginBottom: 0, color: '#52525b' }}>
-          Cancelamento irreversível de evento disponível no módulo de
-          cancelamento.
-        </p>
+        {event.status === 'published' && (
+          <>
+            <p style={{ color: '#52525b' }}>
+              Esta ação é <strong>irreversível</strong>. Ao cancelar o evento,
+              ele será removido da vitrine e da API de parceiros, não poderá ser
+              editado nem republicado, todos os ingressos confirmados serão
+              estornados e os ingressos pendentes serão cancelados.
+            </p>
+            {confirmingCancel ? (
+              <div className="error" role="alert">
+                <p style={{ marginTop: 0 }}>
+                  Tem certeza que deseja cancelar este evento permanentemente?
+                </p>
+                <div className="event-actions" style={{ marginTop: '0.5rem' }}>
+                  <button
+                    type="button"
+                    className="danger"
+                    onClick={handleCancel}
+                    disabled={cancelling}
+                  >
+                    {cancelling ? 'Cancelando...' : 'Confirmar cancelamento'}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => setConfirmingCancel(false)}
+                    disabled={cancelling}
+                  >
+                    Voltar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="danger"
+                onClick={() => setConfirmingCancel(true)}
+                disabled={cancelling}
+              >
+                Cancelar evento
+              </button>
+            )}
+          </>
+        )}
+        {event.status === 'draft' && (
+          <p style={{ marginBottom: 0, color: '#52525b' }}>
+            Apenas eventos publicados podem ser cancelados.
+          </p>
+        )}
+        {event.status === 'cancelled' && (
+          <p style={{ marginBottom: 0, color: '#991b1b', fontWeight: 500 }}>
+            Evento cancelado
+            {event.cancelledAt
+              ? ` em ${formatDateTimeBR(event.cancelledAt)}`
+              : ''}
+            . Esta ação é irreversível: vendas, edição e republicação estão
+            bloqueadas.
+          </p>
+        )}
       </section>
     </section>
   );
