@@ -3,9 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ApiError,
   cancelOrganizerEvent,
+  checkInOrganizerEventTicket,
   getOrganizerEvent,
+  getOrganizerEventDashboard,
   publishOrganizerEvent,
   updateOrganizerEvent,
+  type CheckInResponse,
+  type EventDashboard,
   type OrganizerEvent
 } from '../api/client';
 import {
@@ -22,6 +26,7 @@ export function OrganizerEventManagePage() {
   const { eventId } = useParams<{ eventId: string }>();
 
   const [event, setEvent] = useState<OrganizerEvent | null>(null);
+  const [dashboard, setDashboard] = useState<EventDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [accessDenied, setAccessDenied] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -39,12 +44,44 @@ export function OrganizerEventManagePage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
 
+  const [refreshingDashboard, setRefreshingDashboard] = useState(false);
+  const [dashboardError, setDashboardError] = useState<string | null>(null);
+
+  const [checkInCode, setCheckInCode] = useState('');
+  const [checkingIn, setCheckingIn] = useState(false);
+  const [checkInResult, setCheckInResult] = useState<CheckInResponse | null>(
+    null
+  );
+  const [checkInError, setCheckInError] = useState<string | null>(null);
+
   const syncForm = useCallback((ev: OrganizerEvent) => {
     setName(ev.name);
     setStartsAt(isoToDateTimeLocal(ev.startsAt));
     setLocation(ev.location);
     setCapacity(String(ev.capacity));
     setPrice(formatCentsForInput(ev.priceCents));
+  }, []);
+
+  const refreshDashboard = useCallback(async (targetEventId: string) => {
+    setRefreshingDashboard(true);
+    setDashboardError(null);
+    try {
+      const nextDashboard = await getOrganizerEventDashboard(targetEventId);
+      setDashboard(nextDashboard);
+      setEvent((prev) =>
+        prev
+          ? { ...prev, availableSeats: nextDashboard.availableSeats }
+          : prev
+      );
+    } catch (err) {
+      setDashboardError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível atualizar o painel do evento.'
+      );
+    } finally {
+      setRefreshingDashboard(false);
+    }
   }, []);
 
   const loadEvent = useCallback(async () => {
@@ -58,10 +95,18 @@ export function OrganizerEventManagePage() {
     setAccessDenied(false);
     setLoadError(null);
     setEvent(null);
+    setDashboard(null);
+    setDashboardError(null);
+    setCheckInResult(null);
+    setCheckInError(null);
 
     try {
-      const data = await getOrganizerEvent(eventId);
+      const [data, dashboardData] = await Promise.all([
+        getOrganizerEvent(eventId),
+        getOrganizerEventDashboard(eventId)
+      ]);
       setEvent(data);
+      setDashboard(dashboardData);
       syncForm(data);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 404 || err.status === 403 || err.status === 401)) {
@@ -92,6 +137,7 @@ export function OrganizerEventManagePage() {
       setEvent(updated);
       syncForm(updated);
       setActionSuccess('Evento publicado com sucesso.');
+      await refreshDashboard(event.id);
     } catch (err) {
       setActionError(
         err instanceof ApiError
@@ -117,6 +163,7 @@ export function OrganizerEventManagePage() {
       setActionSuccess(
         `Evento cancelado com sucesso. Ingressos estornados: ${result.refundedCount} | Ingressos cancelados: ${result.cancelledCount}.`
       );
+      await refreshDashboard(event.id);
     } catch (err) {
       setActionError(
         err instanceof ApiError
@@ -165,6 +212,7 @@ export function OrganizerEventManagePage() {
       setEvent(updated);
       syncForm(updated);
       setActionSuccess('Alterações salvas com sucesso.');
+      await refreshDashboard(event.id);
     } catch (err) {
       setActionError(
         err instanceof ApiError
@@ -173,6 +221,32 @@ export function OrganizerEventManagePage() {
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleCheckIn = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!event) return;
+
+    setCheckingIn(true);
+    setCheckInError(null);
+    setCheckInResult(null);
+
+    try {
+      const result = await checkInOrganizerEventTicket(
+        event.id,
+        checkInCode.trim()
+      );
+      setCheckInResult(result);
+      await refreshDashboard(event.id);
+    } catch (err) {
+      setCheckInError(
+        err instanceof ApiError
+          ? err.message
+          : 'Não foi possível validar o ingresso.'
+      );
+    } finally {
+      setCheckingIn(false);
     }
   };
 
@@ -346,21 +420,90 @@ export function OrganizerEventManagePage() {
       </section>
 
       <section className="card" data-section="dashboard">
-        <h3 style={{ marginTop: 0 }}>Painel do Evento</h3>
+        <div className="event-header-row">
+          <h3 style={{ margin: 0 }}>Painel do Evento</h3>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => void refreshDashboard(event.id)}
+            disabled={refreshingDashboard}
+          >
+            {refreshingDashboard ? 'Atualizando...' : 'Atualizar painel'}
+          </button>
+        </div>
+
+        {dashboardError && (
+          <div className="error" role="alert">
+            {dashboardError}
+          </div>
+        )}
+
         <div className="metrics-grid">
-          <div className="metric-box">
+          <div className="metric-box" data-metric="confirmed">
+            <div className="metric-label">Confirmados</div>
+            <div className="metric-value">{dashboard?.confirmed ?? 0}</div>
+          </div>
+          <div className="metric-box" data-metric="pending">
+            <div className="metric-label">Pendentes</div>
+            <div className="metric-value">{dashboard?.pending ?? 0}</div>
+          </div>
+          <div className="metric-box" data-metric="checkedIn">
+            <div className="metric-label">Check-ins</div>
+            <div className="metric-value">{dashboard?.checkedIn ?? 0}</div>
+          </div>
+          <div className="metric-box" data-metric="availableSeats">
             <div className="metric-label">Vagas disponíveis</div>
-            <div className="metric-value">{event.availableSeats}</div>
+            <div className="metric-value">
+              {dashboard?.availableSeats ?? event.availableSeats}
+            </div>
+          </div>
+          <div className="metric-box" data-metric="revenue">
+            <div className="metric-label">Receita</div>
+            <div className="metric-value">
+              {formatPriceBRL(dashboard?.revenueCents ?? 0)}
+            </div>
+          </div>
+          <div className="metric-box" data-metric="refunded">
+            <div className="metric-label">Estornados</div>
+            <div className="metric-value">{dashboard?.refunded ?? 0}</div>
           </div>
         </div>
       </section>
 
       <section className="card" data-section="checkin">
         <h3 style={{ marginTop: 0 }}>Check-in</h3>
-        <p style={{ marginBottom: 0, color: '#52525b' }}>
-          Validação de entrada de ingressos disponível após ativação do módulo de
-          check-in.
-        </p>
+        <form onSubmit={handleCheckIn}>
+          <label>
+            Código do ingresso
+            <input
+              type="text"
+              name="ticketCode"
+              value={checkInCode}
+              onChange={(e) => setCheckInCode(e.target.value)}
+              placeholder="Digite o código do ingresso"
+              autoComplete="off"
+            />
+          </label>
+          <button type="submit" disabled={checkingIn}>
+            {checkingIn ? 'Validando...' : 'Validar entrada'}
+          </button>
+        </form>
+
+        {checkInResult && (
+          <div
+            className={checkInResult.allowed ? 'success' : 'error'}
+            role={checkInResult.allowed ? 'status' : 'alert'}
+            data-checkin-result={checkInResult.allowed ? 'allowed' : 'denied'}
+          >
+            {checkInResult.message}
+          </div>
+        )}
+
+        {checkInError && (
+          <div className="error" role="alert">
+            {checkInError}
+          </div>
+        )}
       </section>
 
       <section className="card" data-section="cancellation">
