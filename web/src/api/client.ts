@@ -77,6 +77,20 @@ export interface UpdateEventPayload {
   priceCents?: number;
 }
 
+export interface EventDashboard {
+  confirmed: number;
+  pending: number;
+  checkedIn: number;
+  availableSeats: number;
+  revenueCents: number;
+  refunded: number;
+}
+
+export interface CheckInResponse {
+  allowed: boolean;
+  message: string;
+}
+
 export class ApiError extends Error {
   public readonly status: number;
   public readonly code: string;
@@ -230,4 +244,25 @@ export async function purchaseEventTicket(
 
 export async function listMyTickets(): Promise<MyTicket[]> {
   return apiFetch<MyTicket[]>('/api/tickets/mine');
+}
+
+export async function getOrganizerEventDashboard(
+  eventId: string
+): Promise<EventDashboard> {
+  return apiFetch<EventDashboard>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}/dashboard`
+  );
+}
+
+export async function checkInOrganizerEventTicket(
+  eventId: string,
+  code: string
+): Promise<CheckInResponse> {
+  return apiFetch<CheckInResponse>(
+    `/api/organizer/events/${encodeURIComponent(eventId)}/check-in`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ code })
+    }
+  );
 }
