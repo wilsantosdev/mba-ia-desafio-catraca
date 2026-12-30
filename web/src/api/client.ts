@@ -2,6 +2,32 @@ export type UserRole = 'participant' | 'organizer';
 
 export type EventStatus = 'draft' | 'published' | 'cancelled';
 
+export type TicketStatus =
+  | 'pending'
+  | 'confirmed'
+  | 'declined'
+  | 'cancelled'
+  | 'refunded';
+
+export interface PurchaseTicketResponse {
+  ticketId: string;
+  code: string;
+  status: 'pending';
+}
+
+export interface MyTicket {
+  ticketId: string;
+  eventId: string;
+  eventName: string;
+  eventStartsAt: string;
+  eventLocation: string;
+  status: TicketStatus;
+  code: string;
+  priceCents: number;
+  checkedIn: boolean;
+  createdAt: string;
+}
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -187,4 +213,21 @@ export async function publishOrganizerEvent(
       method: 'POST'
     }
   );
+}
+
+export async function purchaseEventTicket(
+  eventId: string,
+  cardNumber: string
+): Promise<PurchaseTicketResponse> {
+  return apiFetch<PurchaseTicketResponse>(
+    `/api/events/${encodeURIComponent(eventId)}/purchases`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ cardNumber })
+    }
+  );
+}
+
+export async function listMyTickets(): Promise<MyTicket[]> {
+  return apiFetch<MyTicket[]>('/api/tickets/mine');
 }

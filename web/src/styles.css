@@ -199,3 +199,46 @@ button:disabled {
   color: #991b1b;
   font-weight: 700;
 }
+
+.badge-ticket-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.badge-ticket-confirmed {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-ticket-declined {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-ticket-cancelled {
+  background: #e4e4e7;
+  color: #3f3f46;
+}
+
+.badge-ticket-refunded {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.ticket-code {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  background: #f4f4f5;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+}
+
+.purchase-form {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e4e4e7;
+}
