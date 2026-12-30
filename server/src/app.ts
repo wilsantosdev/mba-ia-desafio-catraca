@@ -10,6 +10,7 @@ import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerEventRoutes } from './modules/events/routes.js';
 import { registerTicketRoutes } from './modules/tickets/routes.js';
 import { registerPartnerRoutes } from './modules/partner/routes.js';
+import { registerCheckinRoutes } from './modules/checkin/routes.js';
 import { createGatewayWorker } from './modules/tickets/gateway-worker.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -55,6 +56,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   await app.register(registerEventRoutes);
   await app.register(registerTicketRoutes);
   await app.register(registerPartnerRoutes);
+  await app.register(registerCheckinRoutes);
 
   if (startGatewayWorker) {
     const gatewayWorker = createGatewayWorker(pool, {
