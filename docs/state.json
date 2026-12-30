@@ -17,10 +17,10 @@
       "slug": "events-catalog",
       "name": "Gestão de Eventos & Vitrine Pública",
       "wave": 2,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f02-events-catalog",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/3",
+      "latestReport": "docs/features/F02-events-catalog/reports/eval-001.md"
     },
     {
       "id": "F03",

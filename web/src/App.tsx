@@ -7,6 +7,7 @@ import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { MyTicketsPage } from './pages/MyTicketsPage';
 import { OrganizerPage } from './pages/OrganizerPage';
+import { OrganizerEventManagePage } from './pages/OrganizerEventManagePage';
 
 export function App() {
   return (
@@ -24,6 +25,14 @@ export function App() {
               element={
                 <OrganizerGuard>
                   <OrganizerPage />
+                </OrganizerGuard>
+              }
+            />
+            <Route
+              path="/organizer/events/:eventId"
+              element={
+                <OrganizerGuard>
+                  <OrganizerEventManagePage />
                 </OrganizerGuard>
               }
             />
