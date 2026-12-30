@@ -1,6 +1,6 @@
 {
   "project": "Catraca",
-  "updatedAt": "2026-12-30T18:45:00-03:00",
+  "updatedAt": "2026-12-30T19:29:00-03:00",
   "features": [
     {
       "id": "F01",
@@ -37,30 +37,30 @@
       "slug": "partner-api",
       "name": "API de Parceiros",
       "wave": 4,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f04-partner-api",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/5",
+      "latestReport": "docs/features/F04-partner-api/reports/eval-001.md"
     },
     {
       "id": "F05",
       "slug": "checkin-dashboard",
       "name": "Check-in & Painel do Evento",
       "wave": 4,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f05-checkin-dashboard",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/6",
+      "latestReport": "docs/features/F05-checkin-dashboard/reports/eval-001.md"
     },
     {
       "id": "F06",
       "slug": "event-cancellation",
       "name": "Cancelamento Irreversível & Estorno/Cancelamento em Massa",
       "wave": 4,
-      "status": "pending",
+      "status": "completed",
       "branch": "feat/f06-event-cancellation",
-      "pr": null,
-      "latestReport": null
+      "pr": "https://github.com/wilsantosdev/mba-ia-desafio-catraca/pull/7",
+      "latestReport": "docs/features/F06-event-cancellation/reports/eval-001.md"
     }
   ]
 }
