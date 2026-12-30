@@ -1,0 +1,66 @@
+{
+  "project": "Catraca",
+  "updatedAt": "2026-12-30T18:45:00-03:00",
+  "features": [
+    {
+      "id": "F01",
+      "slug": "auth-access",
+      "name": "Identidade, Sessões, Seed & Guardas de Acesso",
+      "wave": 1,
+      "status": "pending",
+      "branch": "feat/f01-auth-access",
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F02",
+      "slug": "events-catalog",
+      "name": "Gestão de Eventos & Vitrine Pública",
+      "wave": 2,
+      "status": "pending",
+      "branch": "feat/f02-events-catalog",
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F03",
+      "slug": "ticketing-gateway",
+      "name": "Motor de Compras, Concorrência R07, Gateway & Meus Ingressos",
+      "wave": 3,
+      "status": "pending",
+      "branch": "feat/f03-ticketing-gateway",
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F04",
+      "slug": "partner-api",
+      "name": "API de Parceiros",
+      "wave": 4,
+      "status": "pending",
+      "branch": "feat/f04-partner-api",
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F05",
+      "slug": "checkin-dashboard",
+      "name": "Check-in & Painel do Evento",
+      "wave": 4,
+      "status": "pending",
+      "branch": "feat/f05-checkin-dashboard",
+      "pr": null,
+      "latestReport": null
+    },
+    {
+      "id": "F06",
+      "slug": "event-cancellation",
+      "name": "Cancelamento Irreversível & Estorno/Cancelamento em Massa",
+      "wave": 4,
+      "status": "pending",
+      "branch": "feat/f06-event-cancellation",
+      "pr": null,
+      "latestReport": null
+    }
+  ]
+}
