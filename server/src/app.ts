@@ -8,6 +8,8 @@ import type { Pool } from 'pg';
 import type { AppConfig } from './config.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerEventRoutes } from './modules/events/routes.js';
+import { registerTicketRoutes } from './modules/tickets/routes.js';
+import { createGatewayWorker } from './modules/tickets/gateway-worker.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,10 +18,18 @@ export interface BuildAppOptions {
   pool: Pool;
   config: AppConfig;
   logger?: boolean;
+  startGatewayWorker?: boolean;
+  gatewayPollIntervalMs?: number;
 }
 
 export async function buildApp(options: BuildAppOptions): Promise<FastifyInstance> {
-  const { pool, config, logger = false } = options;
+  const {
+    pool,
+    config,
+    logger = false,
+    startGatewayWorker = true,
+    gatewayPollIntervalMs = 150
+  } = options;
 
   const app = Fastify({ logger });
 
@@ -42,6 +52,20 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   // Feature route plugins
   await app.register(registerAuthRoutes);
   await app.register(registerEventRoutes);
+  await app.register(registerTicketRoutes);
+
+  if (startGatewayWorker) {
+    const gatewayWorker = createGatewayWorker(pool, {
+      pollIntervalMs: gatewayPollIntervalMs,
+      onError: (err) => {
+        app.log.error({ err }, 'Gateway worker error');
+      }
+    });
+    gatewayWorker.start();
+    app.addHook('onClose', async () => {
+      await gatewayWorker.stop();
+    });
+  }
 
   // Serve built React frontend in production / container mode
   const webDistPath = [

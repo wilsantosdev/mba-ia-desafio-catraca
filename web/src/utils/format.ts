@@ -1,4 +1,4 @@
-import type { EventStatus } from '../api/client';
+import type { EventStatus, TicketStatus } from '../api/client';
 
 export function formatPriceBRL(priceCents: number): string {
   return new Intl.NumberFormat('pt-BR', {
@@ -78,5 +78,20 @@ export function eventStatusLabel(status: EventStatus): string {
       return 'Publicado';
     case 'cancelled':
       return 'Cancelado';
+  }
+}
+
+export function ticketStatusLabel(status: TicketStatus): string {
+  switch (status) {
+    case 'pending':
+      return 'pendente';
+    case 'confirmed':
+      return 'confirmado';
+    case 'declined':
+      return 'recusado';
+    case 'cancelled':
+      return 'cancelado';
+    case 'refunded':
+      return 'estornado';
   }
 }
